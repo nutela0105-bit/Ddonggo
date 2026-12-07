@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>산염기 챌린지</title>
+<style>
+:root{--bg:#eef3f6;--card:#fff;--ink:#0f2236;--mute:#5d6f82;--line:#d5dee6;--acid:#d9363e;--base:#2b5fd9;--ok:#1f8f5f;--bad:#c93a3a;--okbg:#def4e9;--badbg:#fbe3e3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1722;--card:#15232f;--ink:#e8eff6;--mute:#93a5b7;--line:#274055;--ok:#46c28a;--bad:#ef6b6b;--okbg:#123626;--badbg:#3b1d22;--base:#6b95f5;--acid:#f06a70}}
+:root[data-theme="dark"]{--bg:#0d1722;--card:#15232f;--ink:#e8eff6;--mute:#93a5b7;--line:#274055;--ok:#46c28a;--bad:#ef6b6b;--okbg:#123626;--badbg:#3b1d22;--base:#6b95f5;--acid:#f06a70}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif}
+.wrap{max-width:620px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:30px;line-height:1.25;margin:18px 0 6px;letter-spacing:-.02em}
+h2{font-size:19px;margin:24px 0 10px}
+p{margin:0 0 10px}.mute{color:var(--mute);font-size:14px}
+.strip{position:relative;height:14px;border-radius:7px;background:linear-gradient(90deg,#d9363e,#ee8a2c,#f0cf2a,#4fb36b,#2fa3b8,#3a6fe0,#6a3fc0)}
+.strip i{position:absolute;top:-5px;width:6px;height:24px;margin-left:-3px;border-radius:3px;background:var(--ink);box-shadow:0 0 0 2px var(--bg);transition:left .5s ease}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin:8px 2px 0}
+.lv{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:10px;padding:12px 14px;margin:0 0 10px;cursor:pointer}
+.lv:hover{border-color:var(--c)}.lv b{display:block;font-size:17px}
+.btn{font:inherit;font-weight:600;color:#fff;background:var(--base);border:0;border-radius:10px;padding:11px 20px;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:focus-visible{outline:3px solid var(--base);outline-offset:2px}
+.top{display:flex;justify-content:space-between;align-items:center;margin:4px 0 14px;font-size:14px}
+.hud{display:flex;gap:14px;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.diagram{margin:8px 0 16px;padding:8px;border:1px solid var(--line);border-radius:10px;overflow:hidden}.diagram svg{display:block;width:100%;height:auto;color:var(--ink)}.diagram .mute{margin:6px 2px 0;font-size:12px}.q{font-size:19px;font-weight:600;line-height:1.55;margin:12px 0 16px;word-break:keep-all}
+.chip{display:inline-block;font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:20px;padding:0 10px}
+.opt{display:flex;gap:10px;width:100%;text-align:left;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin:0 0 8px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--base)}.opt:disabled{cursor:default}
+.opt s{text-decoration:none;color:var(--mute);min-width:1.1em}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}.opt.no{background:var(--badbg);border-color:var(--bad)}.opt.gone{opacity:.3}
+.fb{border-radius:10px;padding:12px 14px;margin:12px 0;font-size:15px}.fb.ok{background:var(--okbg)}.fb.no{background:var(--badbg)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;flex:1}.bar i{display:block;height:100%;background:var(--ok)}
+.cr{display:flex;gap:10px;align-items:center;margin:6px 0;font-size:14px}.cr span:first-child{width:86px}
+.big{font-size:44px;font-weight:800;line-height:1.1}
+.rv{border-top:1px solid var(--line);padding:12px 0;font-size:15px}
+@media (prefers-reduced-motion:reduce){.strip i{transition:none}}
+</style></head><body><div class="wrap" id="app"></div>
+<script>
+const $=s=>document.querySelector(s),app=$("#app");
+const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const ri=(a,b)=>a+(Math.random()*(b-a+1)|0),pick=a=>a[Math.random()*a.length|0];
+const mk=(cat,q,r,w,e)=>{const o=sh([r,...w]);return{cat,q,o,a:o.indexOf(r),e}};
+const F=(cat,q,r,w,e)=>()=>mk(cat,q,r,w,e);
+
+const C1="개념",C2="중화 반응";
+
+/* 미래엔 통합과학2 범위에 맞춘 문제 bank
+   제외: 브뢴스테드-로리/루이스, 강산·약산 세기 비교, pH·pOH·Kw·Ka,
+   다가 산·염기 반응식, 몰농도 적정 계산 등 교과서 범위를 벗어나는 심화 내용 */
+
+const fixed1=[
+F(C1,"미래엔 통합과학2에서 다루는 산의 공통적인 성질과 관련 있는 이온은?","수소 이온(H⁺)",["수산화 이온(OH⁻)","나트륨 이온(Na⁺)","염화 이온(Cl⁻)"],"산성 물질은 물에 녹아 이온화할 때 공통적으로 수소 이온(H⁺)을 내놓습니다."),
+F(C1,"염기의 공통적인 성질과 관련 있는 이온은?","수산화 이온(OH⁻)",["수소 이온(H⁺)","염화 이온(Cl⁻)","나트륨 이온(Na⁺)"],"염기성 물질은 물에 녹아 이온화할 때 공통적으로 수산화 이온(OH⁻)을 내놓습니다."),
+F(C1,"다음 중 산성 물질에 해당하는 것은?","식초",["비눗물","제산제","석회수"],"식초에는 산성 물질인 아세트산이 들어 있습니다."),
+F(C1,"다음 중 염기성 물질에 해당하는 것은?","비눗물",["레몬즙","식초","탄산음료"],"비눗물은 염기성을 나타내는 생활 속 물질입니다."),
+F(C1,"산성 용액에 푸른색 리트머스 종이를 넣으면 어떤 변화가 나타나는가?","붉은색으로 변한다",["푸른색을 유지한다","초록색으로 변한다","무색이 된다"],"산성 용액은 푸른색 리트머스 종이를 붉게 변화시킵니다."),
+F(C1,"염기성 용액에 페놀프탈레인 용액을 넣으면 어떤 색이 되는가?","붉은색(분홍색)",["무색","노란색","초록색"],"페놀프탈레인 용액은 염기성 용액에서 붉은색 계열로 변합니다."),
+F(C1,"BTB 용액을 중성 용액에 넣었을 때의 색은?","초록색",["노란색","파란색","붉은색"],"BTB 용액은 산성에서 노란색, 중성에서 초록색, 염기성에서 파란색을 나타냅니다."),
+F(C1,"산성 용액과 염기성 용액이 전류를 흐르게 하는 까닭은?","물에 녹아 이온이 존재하기 때문에",["분자만 존재하기 때문에","온도가 높기 때문에","용액의 색이 변하기 때문에"],"산과 염기는 물에 녹아 이온을 만들기 때문에 수용액에서 전류가 흐를 수 있습니다."),
+F(C1,"산이 금속과 반응할 때 발생할 수 있는 기체는?","수소 기체",["산소 기체","질소 기체","이산화 탄소"],"산성 물질은 일부 금속과 반응하여 수소 기체를 발생시킬 수 있습니다."),
+F(C1,"염기성 물질이 단백질에 미치는 성질로 옳은 것은?","단백질을 녹이는 성질이 있다",["단백질을 모두 굳게 만든다","단백질과 반응하지 않는다","단백질을 산소로 바꾼다"],"염기성 물질은 단백질을 녹이는 성질이 있어 세제나 배수관 세정제 등에 이용됩니다.")
+];
+
+const fixed2=[
+F(C2,"중화 반응에서 실제로 반응하여 물을 만드는 두 이온은?","H⁺와 OH⁻",["Na⁺와 Cl⁻","Na⁺와 OH⁻","H⁺와 Cl⁻"],"산의 수소 이온(H⁺)과 염기의 수산화 이온(OH⁻)이 반응하여 물을 만듭니다."),
+F(C2,"중화 반응의 알짜 이온 반응을 바르게 나타낸 것은?","H⁺ + OH⁻ → H₂O",["Na⁺ + Cl⁻ → NaCl","H⁺ + Cl⁻ → HCl","Na⁺ + OH⁻ → NaOH"],"중화 반응의 핵심은 수소 이온과 수산화 이온이 결합하여 물을 만드는 것입니다."),
+F(C2,"염산(HCl)과 수산화 나트륨(NaOH)의 중화 반응에서 생성되는 염은?","염화 나트륨(NaCl)",["황산 나트륨(Na₂SO₄)","탄산 칼슘(CaCO₃)","염화 칼슘(CaCl₂)"],"염산의 음이온인 Cl⁻와 수산화 나트륨의 양이온인 Na⁺가 결합하여 염화 나트륨이 생성됩니다."),
+F(C2,"중화 반응이 완전히 일어난 지점에 대한 설명으로 옳은 것은?","H⁺와 OH⁻이 모두 반응한 지점이다",["H⁺만 남아 있는 지점이다","OH⁻만 남아 있는 지점이다","반응이 전혀 일어나지 않은 지점이다"],"중화점에서는 산의 H⁺와 염기의 OH⁻가 모두 반응합니다."),
+F(C2,"산과 염기를 혼합할 때 중화 반응이 일어나면 혼합 용액의 온도는 일반적으로 어떻게 되는가?","높아진다",["낮아진다","항상 그대로이다","처음에는 낮아졌다가 반드시 0℃가 된다"],"중화 반응에서는 열이 발생하므로 혼합 용액의 온도가 높아집니다."),
+F(C2,"같은 온도와 농도의 산·염기 수용액을 혼합할 때 중화점에서 혼합 용액의 온도가 가장 높아지는 까닭은?","중화 반응으로 발생한 열이 가장 많이 누적되기 때문에",["중화점에서 이온이 모두 사라지기 때문에","물이 얼기 때문에","염이 열을 흡수하기 때문에"],"중화가 완전히 일어나는 지점까지 중화열이 발생하므로 혼합 용액의 온도가 가장 높아집니다."),
+F(C2,"산성 용액에 염기성 용액을 넣었을 때 혼합 용액에 H⁺가 남아 있다면 액성은?","산성",["중성","염기성","판단할 수 없다"],"중화 반응 후 수소 이온(H⁺)이 남아 있으면 혼합 용액은 산성입니다."),
+F(C2,"염기성 용액에 산성 용액을 넣었을 때 혼합 용액에 OH⁻가 남아 있다면 액성은?","염기성",["산성","중성","항상 중성"],"중화 반응 후 수산화 이온(OH⁻)이 남아 있으면 혼합 용액은 염기성입니다."),
+F(C2,"산과 염기를 혼합하여 중화점에 도달했을 때 용액 속 H⁺와 OH⁻의 상태는?","모두 반응하여 남아 있지 않다",["H⁺만 남는다","OH⁻만 남는다","두 이온의 수가 계속 증가한다"],"중화점에서는 H⁺와 OH⁻가 모두 반응하여 물을 만듭니다."),
+F(C2,"위산이 많이 분비되었을 때 제산제를 복용하는 원리는?","염기성 물질로 위산을 중화한다",["산성 물질로 위산을 더 강하게 만든다","물을 얼려 위산을 없앤다","염화 나트륨을 분해한다"],"제산제는 염기성을 띠어 위산의 산성을 중화하는 데 이용됩니다."),
+F(C2,"산성화된 토양을 중화하기 위해 뿌리는 물질은?","석회 가루",["식초","레몬즙","탄산음료"],"염기성을 띠는 석회 가루를 뿌려 산성화된 토양을 중화할 수 있습니다.")
+];
+
+const temp_svg=`<div class="diagram"><svg viewBox="0 0 520 205" role="img" aria-label="산과 염기 혼합 비율에 따른 온도 그래프"><g fill="none" stroke="currentColor" stroke-width="1"><path d="M48 18V160H500"/><path d="M48 40H500M48 80H500M48 120H500" stroke-dasharray="3 4" opacity=".3"/></g><g fill="currentColor" font-size="12"><text x="8" y="24">온도</text><text x="15" y="44">높음</text><text x="15" y="158">낮음</text><text x="52" y="180">HCl 10</text><text x="52" y="196">NaOH 2</text><text x="155" y="180">HCl 8</text><text x="155" y="196">NaOH 4</text><text x="260" y="180">HCl 6</text><text x="260" y="196">NaOH 6</text><text x="365" y="180">HCl 4</text><text x="365" y="196">NaOH 8</text><text x="455" y="180">HCl 2</text><text x="455" y="196">NaOH 10</text></g><polyline points="75,125 175,85 275,42 375,85 475,125" fill="none" stroke="#d97706" stroke-width="3"/><g fill="#d97706"><circle cx="75" cy="125" r="4"/><circle cx="175" cy="85" r="4"/><circle cx="275" cy="42" r="4"/><circle cx="375" cy="85" r="4"/><circle cx="475" cy="125" r="4"/></g><g fill="currentColor" font-size="14" font-weight="bold"><text x="68" y="115">A</text><text x="168" y="75">B</text><text x="268" y="32">C</text><text x="368" y="75">D</text><text x="468" y="115">E</text></g></svg><p class="mute">같은 온도와 농도의 염산·수산화 나트륨 수용액을 혼합한 경우</p></div>`;
+
+const ion_svg=`<div class="diagram"><svg viewBox="0 0 520 220" role="img" aria-label="염산을 넣을 때 OH 이온 수와 H 이온 수의 변화"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M48 18V165H245M285 18V165H500"/><path d="M48 165L205 165M285 165L485 165" opacity=".4"/></g><g fill="currentColor" font-size="13"><text x="55" y="18">OH⁻ 이온 수</text><text x="292" y="18">H⁺ 이온 수</text><text x="48" y="188">첨가한 묽은 염산의 부피</text><text x="285" y="188">첨가한 묽은 염산의 부피</text><text x="38" y="162">0</text><text x="275" y="162">0</text></g><polyline points="55,45 205,165" fill="none" stroke="#2563eb" stroke-width="3"/><polyline points="292,165 442,45" fill="none" stroke="#dc6b32" stroke-width="3"/><g fill="#2563eb"><circle cx="55" cy="45" r="4"/><circle cx="205" cy="165" r="4"/></g><g fill="#dc6b32"><circle cx="292" cy="165" r="4"/><circle cx="442" cy="45" r="4"/></g><g fill="currentColor" font-size="13"><text x="66" y="42">A</text><text x="192" y="155">B</text><text x="425" y="38">C</text></g></svg><p class="mute">개념 확인용 모식도: 중화점 이후에는 첨가한 H⁺가 남는다.</p></div>`;
+
+const graphTemp=()=>{
+ const q="같은 온도의 염산(HCl)과 수산화 나트륨(NaOH) 수용액을 여러 부피 비로 혼합했을 때, 혼합 용액의 최고 온도를 나타낸 그래프이다. 옳은 설명을 <보기>에서 고른 것은?";
+ const st=["ㄱ. A와 B를 섞으면 중화 반응이 일어난다.","ㄴ. C는 중화점에 해당한다.","ㄷ. 혼합 용액의 온도는 C에서 가장 높다."];
+ const opts=["ㄱ","ㄴ","ㄱ, ㄴ","ㄴ, ㄷ","ㄱ, ㄴ, ㄷ"],o=sh(opts);
+ return {cat:C2,q,media:`${temp_svg}<div class="diagram"><b>&lt;보기&gt;</b><p>${st.join("<br>")}</p></div>`,o,a:o.indexOf("ㄱ, ㄴ, ㄷ"),e:"A와 B에서도 산과 염기가 만나 중화 반응이 일어납니다. C는 산과 염기가 알맞게 반응하는 중화점이며, 중화열이 발생하여 온도가 가장 높습니다."};
+};
+const graphIons=()=>{
+ const q="일정량의 수산화 나트륨(NaOH) 수용액에 묽은 염산(HCl)을 조금씩 넣을 때, 혼합 용액 속 이온 수의 변화를 나타낸 그래프이다. 옳은 설명을 <보기>에서 고른 것은?";
+ const st=["ㄱ. A에서는 OH⁻가 남아 있으므로 용액은 염기성이다.","ㄴ. B는 중화점이다.","ㄷ. B를 지난 뒤에는 H⁺가 남아 용액이 산성을 띤다."];
+ const opts=["ㄱ","ㄴ","ㄱ, ㄴ","ㄴ, ㄷ","ㄱ, ㄴ, ㄷ"],o=sh(opts);
+ return {cat:C2,q,media:`${ion_svg}<div class="diagram"><b>&lt;보기&gt;</b><p>${st.join("<br>")}</p></div>`,o,a:o.indexOf("ㄱ, ㄴ, ㄷ"),e:"A에서는 OH⁻가 남아 염기성입니다. B는 OH⁻와 첨가한 H⁺가 모두 반응하는 중화점입니다. B를 지나 염산을 더 넣으면 H⁺가 남아 산성이 됩니다."};
+};
+
+const LV=[
+{n:"1단계 개념 다지기",d:"산·염기의 공통 성질, 생활 속 물질, 지시약",c:"#d9363e",m:fixed1},
+{n:"2단계 중화 반응",d:"중화점, 중화열, 이온 변화, 생활 속 중화",c:"#3a9d6b",m:[...fixed2,graphTemp,graphIons,graphTemp,graphIons]},
+{n:"3단계 종합 도전",d:"미래엔 통합과학2 산·염기와 중화 반응 종합",c:"#6a3fc0",m:[...fixed1,...fixed2,graphTemp,graphIons]}
+];
+
+let G=null;
+const best=()=>{try{return JSON.parse(localStorage.getItem("abq-best-v3")||"{}")}catch(e){return{}}};
+const saveBest=(l,s)=>{try{const b=best();if(!(b[l]>=s)){b[l]=s;localStorage.setItem("abq-best-v3",JSON.stringify(b))}}catch(e){}};
+const scaleHTML='<div class="scale"><span>0 산성</span><span>7 중성</span><span>14 염기성</span></div>';
+
+function home(){G=null;const b=best();
+app.innerHTML='<div class="strip"><i style="left:50%"></i></div>'+scaleHTML+
+'<h1>산염기 챌린지</h1><p class="mute">미래엔 통합과학2의 산·염기와 중화 반응 범위에서 10문제를 풀어 보세요. 오답이어도 끝까지 도전할 수 있으며 시간 제한은 없습니다.</p><h2>단계 선택</h2>'+
+LV.map((l,i)=>'<button class="lv" style="--c:'+l.c+'" data-l="'+i+'"><b>'+l.n+'</b><span class="mute">'+l.d+(b[i]?' · 최고 '+b[i]+'점':'')+'</span></button>').join("")+
+'<p class="mute">점수는 정답 100점에 연속 정답 보너스가 붙습니다. 키보드 1~4로 답하고 Enter로 다음 문제로 넘어갑니다.</p>';
+app.querySelectorAll(".lv").forEach(b=>b.onclick=()=>start(+b.dataset.l));}
+function start(l){const pool=LV[l].m,qs=[],seen=new Set();
+ for(let t=0;t<400&&qs.length<10;t++){const q=pick(pool)();if(!seen.has(q.q)){seen.add(q.q);qs.push(q)}}
+ G={l,qs,i:0,score:0,streak:0,right:0,wrong:[],cat:{},fifty:2,locked:false};show();}
+function show(){const q=G.qs[G.i];G.locked=false;G.hid=false;
+ app.innerHTML='<div class="top"><button class="btn alt" id="bk">나가기</button><div class="hud"><b id="sc">'+G.score+'점</b></div></div>'+
+ '<div class="strip"><i style="left:'+(G.i/10*100)+'%"></i></div><div class="scale"><span>'+(G.i+1)+' / '+G.qs.length+'</span><span>'+LV[G.l].n+'</span></div>'+
+ '<div class="card" style="margin-top:14px"><span class="chip">'+q.cat+'</span><div class="q">'+q.q+'</div>'+(q.media||'')+'<div id="os">'+q.o.map((o,i)=>'<button class="opt" data-i="'+i+'"><s>'+(i+1)+'</s><span>'+o+'</span></button>').join("")+'</div><div id="fb"></div>'+
+ '<div class="row"><button class="btn alt" id="ff">50:50 (남은 '+G.fifty+'번)</button></div></div>';
+ $("#bk").onclick=home;app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>ans(+b.dataset.i));$("#ff").onclick=fifty;}
+function fifty(){if(G.locked||G.fifty<1||G.hid)return;G.fifty--;G.hid=true;const q=G.qs[G.i];sh([...q.o.keys()].filter(i=>i!==q.a)).slice(0,2).forEach(i=>{const b=app.querySelectorAll(".opt")[i];b.disabled=true;b.classList.add("gone")});$("#ff").disabled=true;}
+function ans(i){if(G.locked)return;G.locked=true;const q=G.qs[G.i],ok=i===q.a,bs=app.querySelectorAll(".opt");bs.forEach(b=>b.disabled=true);bs[q.a].classList.add("ok");$("#ff").disabled=true;
+ G.cat[q.cat]=G.cat[q.cat]||[0,0];G.cat[q.cat][1]++;if(ok){G.cat[q.cat][0]++;G.right++;G.score+=100+Math.min(G.streak,5)*10;G.streak++}else{if(i>=0)bs[i].classList.add("no");G.streak=0;G.wrong.push(q)}
+ $("#sc").textContent=G.score+"점";const end=G.i===G.qs.length-1;
+ $("#fb").innerHTML='<div class="fb '+(ok?"ok":"no")+'"><b>'+(ok?"정답입니다.":"오답입니다.")+'</b> '+q.e+'</div><button class="btn" id="nx">'+(end?"결과 보기":"다음 문제")+'</button>';$("#nx").onclick=()=>next(end);$("#nx").focus();}
+function next(end){if(end)return result();G.i++;show();}
+function result(){const n=G.right,tot=G.qs.length,pct=Math.round(n/tot*100);saveBest(G.l,G.score);const stars=pct>=90?"★★★":pct>=70?"★★☆":"★☆☆";
+ app.innerHTML='<div class="strip"><i style="left:'+Math.min(100,(G.i+1)/tot*100)+'%"></i></div>'+scaleHTML+'<h1>도전 완료</h1><div class="card"><div class="big">'+G.score+'점 <span style="font-size:24px">'+stars+'</span></div><p class="mute">'+tot+'문제 중 '+n+'개 정답 · 정답률 '+pct+'%</p>'+
+ Object.entries(G.cat).map(([c,v])=>'<div class="cr"><span>'+c+'</span><div class="bar"><i style="width:'+v[0]/v[1]*100+'%"></i></div><span>'+v[0]+'/'+v[1]+'</span></div>').join("")+'</div>'+
+ (G.wrong.length?'<h2>틀린 문제 복습</h2><div class="card">'+G.wrong.map(q=>'<div class="rv"><b>'+q.q+'</b><br>정답: '+q.o[q.a]+'<br><span class="mute">'+q.e+'</span></div>').join("")+'</div>':'<p>틀린 문제가 없습니다. 다음 단계에 도전해 보세요.</p>')+
+ '<div class="row"><button class="btn" id="re">같은 단계 다시 하기</button><button class="btn alt" id="hm">단계 선택</button></div>';$("#re").onclick=()=>start(G.l);$("#hm").onclick=home;}
+document.addEventListener("keydown",e=>{if(!G||!$("#os"))return;if(!G.locked&&/^[1-4]$/.test(e.key)&&G.qs[G.i].o[+e.key-1]!==undefined&&!app.querySelectorAll(".opt")[+e.key-1].disabled)ans(+e.key-1);else if(G.locked&&e.key==="Enter"&&$("#nx")&&document.activeElement!==$("#nx"))$("#nx").click()});
+home();
+</script></body></html>
